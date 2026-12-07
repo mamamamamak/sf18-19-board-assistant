@@ -10,6 +10,9 @@ let engineReady = false;
 let currentMultiPv = 1;
 let currentLimitElo = 0;
 let currentHumanMode = false;
+let currentLiveStream = false;
+let currentTabId = null;
+let currentFen = '';
 let pendingResolve = null;
 let latestLines = {};
 let activeSearchId = 0;
@@ -53,6 +56,18 @@ function initWorker(engineKey = DEFAULT_ENGINE) {
       const parsed = parseInfoLine(line);
       if (parsed) {
         latestLines[parsed.multipv] = parsed;
+        if (currentLiveStream && currentTabId && parsed.multipv === 1 && parsed.depth >= 6 && parsed.depth % 2 === 0) {
+          chrome.runtime.sendMessage({
+            type: 'LIVE_EVAL',
+            tabId: currentTabId,
+            fen: currentFen,
+            bestMove: parsed.pv?.[0] || null,
+            altMove: latestLines[2]?.pv?.[0] || null,
+            altMove3: latestLines[3]?.pv?.[0] || null,
+            ponderMove: parsed.pv?.[1] || null,
+            eval: parsed
+          }).catch(() => {});
+        }
       }
       return;
     }
@@ -62,6 +77,7 @@ function initWorker(engineKey = DEFAULT_ENGINE) {
       const bestMove = parts[1] && parts[1] !== '(none)' ? parts[1] : null;
       const line1 = latestLines[1] || null;
       const line2 = latestLines[2] || null;
+      const line3 = latestLines[3] || null;
       let chosenMove = bestMove;
 
       if (currentHumanMode && line1 && line2?.pv?.[0] && line1.mate === null && line2.mate === null) {
@@ -79,7 +95,8 @@ function initWorker(engineKey = DEFAULT_ENGINE) {
           bestMove: chosenMove,
           eval: line1,
           ponderMove: line1?.pv?.[1] || null,
-          altMove: line2?.pv?.[0] || null
+          altMove: line2?.pv?.[0] || null,
+          altMove3: line3?.pv?.[0] || null
         });
       }
     }
@@ -126,7 +143,7 @@ async function waitReady(engineKey = DEFAULT_ENGINE, timeoutMs = 8000) {
   }
 }
 
-async function analyzeFen(fen, movetimeMs = 350, depth = 0, engineKey = DEFAULT_ENGINE, multiPv = 1, limitElo = 0, humanMode = false) {
+async function analyzeFen(fen, movetimeMs = 350, depth = 0, engineKey = DEFAULT_ENGINE, multiPv = 1, limitElo = 0, humanMode = false, liveStream = false, tabId = null) {
   await waitReady(engineKey);
   const myId = ++activeSearchId;
 
@@ -138,6 +155,9 @@ async function analyzeFen(fen, movetimeMs = 350, depth = 0, engineKey = DEFAULT_
   }
 
   currentHumanMode = Boolean(humanMode);
+  currentLiveStream = Boolean(liveStream);
+  currentTabId = tabId;
+  currentFen = fen;
   const targetMultiPv = Math.max(1, Math.min(3, multiPv || (currentHumanMode ? 2 : 1)));
   if (targetMultiPv !== currentMultiPv) {
     currentMultiPv = targetMultiPv;
@@ -178,7 +198,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.target !== 'offscreen') return false;
 
   if (msg.type === 'ANALYZE_FEN') {
-    analyzeFen(msg.fen, msg.movetimeMs, msg.depth, msg.engine, msg.multiPv, msg.limitElo, msg.humanMode)
+    analyzeFen(
+      msg.fen,
+      msg.movetimeMs,
+      msg.depth,
+      msg.engine,
+      msg.multiPv,
+      msg.limitElo,
+      msg.humanMode,
+      msg.liveStream,
+      msg.tabId
+    )
       .then(sendResponse)
       .catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;

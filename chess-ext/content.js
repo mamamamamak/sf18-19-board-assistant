@@ -8,8 +8,15 @@
     humanMode: false,
     targetElo: 1800,
     multiPv2: false,
+    multiPv3: false,
     showThreat: false,
     humanizeDelay: false,
+    evalBar: false,
+    squareHighlight: false,
+    liveStream: false,
+    premoveBeta: false,
+    soundPing: false,
+    endgameTurbo: false,
     movetimeMs: 350,
     depth: 0,
     showEval: true
@@ -298,6 +305,7 @@
     };
     defs.appendChild(makeMarker('sf19-arrowhead', 'rgba(0, 220, 130, 0.88)'));
     defs.appendChild(makeMarker('sf19-arrowhead-alt', 'rgba(56, 189, 248, 0.78)'));
+    defs.appendChild(makeMarker('sf19-arrowhead-alt3', 'rgba(192, 132, 252, 0.75)'));
     defs.appendChild(makeMarker('sf19-arrowhead-threat', 'rgba(251, 146, 60, 0.82)'));
     svg.appendChild(defs);
 
@@ -348,20 +356,85 @@
     svg.appendChild(line);
   }
 
-  function renderMove(board, uciMove, evalInfo, turn, altMove, ponderMove) {
+  function playPingSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.05;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    } catch {}
+  }
+
+  function highlightSquare(svg, flipped, sq, fill) {
+    const file = sq.charCodeAt(0) - 97;
+    const rank = Number(sq[1]) - 1;
+    const col = flipped ? 7 - file : file;
+    const row = flipped ? rank : 7 - rank;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('class', 'sf19-draw');
+    rect.setAttribute('x', String(col * 100));
+    rect.setAttribute('y', String(row * 100));
+    rect.setAttribute('width', '100');
+    rect.setAttribute('height', '100');
+    rect.setAttribute('fill', fill);
+    svg.appendChild(rect);
+  }
+
+  function renderMove(board, uciMove, evalInfo, turn, altMove, ponderMove, altMove3) {
     clearOverlay();
     if (!uciMove || uciMove.length < 4) return;
 
     const svg = ensureOverlay(board);
     const flipped = isFlipped(board);
 
-    if (config.multiPv2 && altMove && altMove !== uciMove) {
+    if (config.squareHighlight) {
+      highlightSquare(svg, flipped, uciMove.slice(0, 2), 'rgba(0, 220, 130, 0.24)');
+      highlightSquare(svg, flipped, uciMove.slice(2, 4), 'rgba(56, 189, 248, 0.28)');
+    }
+    if (config.multiPv3 && altMove3 && altMove3 !== uciMove && altMove3 !== altMove) {
+      drawArrow(svg, flipped, altMove3, 'rgba(192, 132, 252, 0.68)', 9, 'sf19-arrowhead-alt3');
+    }
+    if ((config.multiPv2 || config.multiPv3) && altMove && altMove !== uciMove) {
       drawArrow(svg, flipped, altMove, 'rgba(56, 189, 248, 0.72)', 11, 'sf19-arrowhead-alt');
     }
     if (config.showThreat && ponderMove) {
       drawArrow(svg, flipped, ponderMove, 'rgba(251, 146, 60, 0.78)', 10, 'sf19-arrowhead-threat', true);
     }
     drawArrow(svg, flipped, uciMove, 'rgba(0, 220, 130, 0.85)', 16, 'sf19-arrowhead');
+
+    if (config.evalBar && evalInfo) {
+      const sign = turn === 'b' ? -1 : 1;
+      const cpWhite = evalInfo.mate !== null ? (evalInfo.mate * sign > 0 ? 1000 : -1000) : (evalInfo.cp ?? 0) * sign;
+      const pct = Math.max(5, Math.min(95, 50 + (cpWhite / 1000) * 45));
+      const barBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      barBg.setAttribute('class', 'sf19-draw');
+      barBg.setAttribute('x', '786');
+      barBg.setAttribute('y', '0');
+      barBg.setAttribute('width', '14');
+      barBg.setAttribute('height', '800');
+      barBg.setAttribute('fill', 'rgba(20, 22, 28, 0.82)');
+
+      const barFill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      barFill.setAttribute('class', 'sf19-draw');
+      const h = (pct / 100) * 800;
+      barFill.setAttribute('x', '786');
+      barFill.setAttribute('y', String(flipped ? 0 : 800 - h));
+      barFill.setAttribute('width', '14');
+      barFill.setAttribute('height', String(h));
+      barFill.setAttribute('fill', 'rgba(240, 244, 250, 0.9)');
+      svg.appendChild(barBg);
+      svg.appendChild(barFill);
+    }
+
+    if (config.soundPing && evalInfo && evalInfo.mate !== null) {
+      playPingSound();
+    }
 
     if (config.showEval && evalInfo) {
       let label = '';
@@ -635,17 +708,20 @@
     lastFen = fen;
 
     const turn = fen.split(' ')[1];
+    const pieceCount = fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
     const movetimeMs = config.bulletMode ? Math.min(config.movetimeMs, BULLET_MOVETIME_MS) : config.movetimeMs;
-    const depth = config.bulletMode ? 0 : config.depth;
+    const depth = config.bulletMode ? 0 : (config.endgameTurbo && pieceCount <= 10 ? Math.max(config.depth, 14) : config.depth);
+    const multiPv = config.multiPv3 ? 3 : ((config.multiPv2 || config.humanMode) ? 2 : 1);
 
     chrome.runtime.sendMessage(
       {
         type: 'ANALYZE_FEN',
         fen,
         engine: config.engine,
-        multiPv: (config.multiPv2 || config.humanMode) ? 2 : 1,
+        multiPv,
         limitElo: config.humanMode ? config.targetElo : 0,
         humanMode: config.humanMode,
+        liveStream: config.liveStream,
         movetimeMs,
         depth
       },
@@ -653,12 +729,42 @@
         if (chrome.runtime.lastError || !res?.ok || !res.bestMove) return;
         const currentBoard = getBoard();
         if (currentBoard) {
-          renderMove(currentBoard, res.bestMove, res.eval, turn, res.altMove, res.ponderMove);
+          renderMove(currentBoard, res.bestMove, res.eval, turn, res.altMove, res.ponderMove, res.altMove3);
           tryAutoMove(currentBoard, res.bestMove, fen, turn);
+          if (config.premoveBeta && config.autoMove && res.ponderMove && turn !== (isFlipped(currentBoard) ? 'b' : 'w')) {
+            setTimeout(() => {
+              const b = getBoard();
+              if (b) {
+                const pFrom = getSquareClientCenter(b, res.ponderMove.slice(0, 2));
+                const pTo = getSquareClientCenter(b, res.ponderMove.slice(2, 4));
+                dispatchClickAt(b, pFrom.x, pFrom.y);
+                setTimeout(() => dispatchClickAt(b, pTo.x, pTo.y), 35);
+              }
+            }, 120);
+          }
         }
       }
     );
   }
+
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg?.type === 'LIVE_EVAL' && msg.fen === lastFen && msg.bestMove) {
+      const board = getBoard();
+      if (board) {
+        renderMove(board, msg.bestMove, msg.eval, msg.fen.split(' ')[1], msg.altMove, msg.ponderMove, msg.altMove3);
+      }
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && e.code === 'KeyX') {
+      const next = !config.enabled;
+      chrome.storage.local.set({ enabled: next });
+    } else if (e.altKey && e.code === 'KeyM') {
+      lastFen = '';
+      scheduleScan();
+    }
+  });
 
   function scheduleScan() {
     clearTimeout(debounceTimer);

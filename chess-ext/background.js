@@ -10,7 +10,7 @@ async function ensureOffscreen() {
   creatingOffscreen = chrome.offscreen.createDocument({
     url: OFFSCREEN_URL,
     reasons: [chrome.offscreen.Reason.WORKERS],
-    justification: 'Run Stockfish 19 WASM Web Worker for position evaluation'
+    justification: 'Run Stockfish 18/19 WASM Web Worker for position evaluation'
   });
   try {
     await creatingOffscreen;
@@ -22,6 +22,19 @@ async function ensureOffscreen() {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.target === 'offscreen') return false;
 
+  if (msg?.type === 'LIVE_EVAL' && msg.tabId) {
+    chrome.tabs.sendMessage(msg.tabId, {
+      type: 'LIVE_EVAL',
+      fen: msg.fen,
+      bestMove: msg.bestMove,
+      altMove: msg.altMove,
+      altMove3: msg.altMove3,
+      ponderMove: msg.ponderMove,
+      eval: msg.eval
+    }).catch(() => {});
+    return false;
+  }
+
   if (msg?.type === 'ANALYZE_FEN') {
     (async () => {
       try {
@@ -29,13 +42,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const res = await chrome.runtime.sendMessage({
           target: 'offscreen',
           type: 'ANALYZE_FEN',
+          tabId: sender.tab?.id || null,
           fen: msg.fen,
           movetimeMs: msg.movetimeMs,
           depth: msg.depth,
           engine: msg.engine,
           multiPv: msg.multiPv,
           limitElo: msg.limitElo,
-          humanMode: msg.humanMode
+          humanMode: msg.humanMode,
+          liveStream: msg.liveStream
         });
         sendResponse(res);
       } catch (err) {
