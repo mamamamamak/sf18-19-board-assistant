@@ -1,23 +1,25 @@
 # SF18/19 Board Assistant
 
-Локальное Chrome MV3-расширение для **Chess.com** и **Lichess** на базе однопоточных WASM-сборок **Stockfish 18** и **Stockfish 19**.
+[Русская версия (README.ru.md)](README.ru.md)
 
-## Возможности
-- **Stockfish 18 & 19 WASM** (однопоточные сборки в offscreen-воркере)
-- **Chess.com & Lichess** (SVG-оверлей, оценка позиции, автоход, режим пули)
-- **Humanizer** (`UCI_LimitStrength` + `UCI_Elo`, `MultiPV` вариативность и задержки)
-- **Alpha Lab (`v1.2.1-alpha`)** — `MultiPV` 3 стрелки, вертикальный Eval Bar, подсветка клеток, стриминг глубины, эндшпиль-турбо, звук при мате, авто-премув (бета), хоткеи `Alt+X` / `Alt+M`
+Local Chrome MV3 extension for **Chess.com** and **Lichess** powered by single-threaded **Stockfish 18** and **Stockfish 19** WASM builds.
 
-## Установка (готовый архив с движками)
-1. Перейди в [Releases](https://github.com/mamamamamak/sf18-19-board-assistant/releases) и скачай любой `*-full.zip`:
-   - **v1.2.1-alpha** (`chess-ext-v1.2.1-alpha-full.zip`) — альфа со всеми новыми функциями
-   - **v1.2.0** (`chess-ext-v1.2.0-full.zip`) — стабильный UI без лишних модулей
-   - **v1.1.0** (`chess-ext-v1.1.0-full.zip`) — версия с локальным сайтом `chess-site/`
-2. Распакуй архив — `stockfish-18-single.wasm` и `stockfish-19-single.wasm` уже внутри `chess-ext/engine/`.
-3. Открой `chrome://extensions`, включи **Developer mode**, нажми **Load unpacked** и выбери папку `chess-ext`.
+## Features
+- **Stockfish 18 & 19 WASM** (single-threaded builds running locally inside an offscreen worker)
+- **Chess.com & Lichess** (SVG overlay, evaluation badge, auto-move, bullet mode)
+- **Humanizer** (`UCI_LimitStrength` + `UCI_Elo`, `MultiPV` variance, and randomized delays)
+- **Alpha Lab (`v1.2.1-alpha`)** — `MultiPV` 3 arrows, vertical Eval Bar, square highlight, live depth streaming, endgame turbo, mate sound ping, auto-premove (beta), hotkeys `Alt+X` / `Alt+M`
 
-## Установка из исходников (git)
-Если качаешь исходники ветки `main` (без `.wasm` из-за лимита GitHub 100 МБ на файл в git):
+## Installation (Pre-built Archive with Engines)
+1. Go to [Releases](https://github.com/mamamamamak/sf18-19-board-assistant/releases) and download any `*-full.zip`:
+   - **v1.2.1-alpha** (`chess-ext-v1.2.1-alpha-full.zip`) — alpha build with all experimental features
+   - **v1.2.0** (`chess-ext-v1.2.0-full.zip`) — clean stable UI build
+   - **v1.1.0** (`chess-ext-v1.1.0-full.zip`) — build with local landing site `chess-site/`
+2. Extract the archive — `stockfish-18-single.wasm` and `stockfish-19-single.wasm` are already bundled inside `chess-ext/engine/`.
+3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `chess-ext` folder.
+
+## Installation from Source (git)
+If cloning `main` directly (without `.wasm` binaries due to GitHub's 100 MB git file limit):
 ```powershell
 .\setup-engines.ps1
 ```
