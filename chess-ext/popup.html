@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #0f1015;
+      --card: #171922;
+      --border: #252836;
+      --text: #eef0f6;
+      --muted: #8f95ab;
+      --accent: #00dc82;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 280px;
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 12.5px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .ver-badge {
+      font-family: monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 220, 130, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 220, 130, 0.35);
+    }
+    .ver-badge.update {
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    select {
+      background: #1f222e;
+      color: var(--text);
+      border: 1px solid #303446;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    /* Custom pill toggle switch */
+    input[type="checkbox"] {
+      appearance: none;
+      width: 34px;
+      height: 18px;
+      background: #272a38;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      flex-shrink: 0;
+    }
+    input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c7ccd9;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    input[type="checkbox"]:checked {
+      background: rgba(0, 220, 130, 0.32);
+      border: 1px solid var(--accent);
+    }
+    input[type="checkbox"]:checked::after {
+      transform: translateX(16px);
+      background: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 4px 0 6px;
+      cursor: pointer;
+    }
+    .val {
+      color: var(--accent);
+      font-family: monospace;
+      font-weight: 600;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #facc15;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::after {
+      content: '▾';
+      font-size: 11px;
+      color: var(--muted);
+    }
+    details[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn {
+      width: 100%;
+      padding: 8px 10px;
+      background: #1f222e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SF18/19</span>
+    </div>
+    <span class="ver-badge" id="verBadge">v1.1.0</span>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="enabled" data-i18n="enabled">Enabled</label>
+      <input type="checkbox" id="enabled">
+    </div>
+    <div class="row">
+      <label for="engine" data-i18n="engine">Engine</label>
+      <select id="engine">
+        <option value="18">Stockfish 18</option>
+        <option value="19">Stockfish 19</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="lang" data-i18n="lang">Language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="autoMove" data-i18n="autoMove">Auto-move</label>
+      <input type="checkbox" id="autoMove">
+    </div>
+    <div class="row">
+      <label for="bulletMode" data-i18n="bulletMode">Bullet mode</label>
+      <input type="checkbox" id="bulletMode">
+    </div>
+    <div class="row">
+      <label for="showEval" data-i18n="showEval">Show Eval</label>
+      <input type="checkbox" id="showEval">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="humanMode" data-i18n="humanMode">Anti-ban / Humanizer</label>
+      <input type="checkbox" id="humanMode">
+    </div>
+    <div class="row" style="margin-bottom:2px;">
+      <label for="targetElo" data-i18n="targetElo">Target Elo</label>
+      <span class="val" id="targetEloVal">1800</span>
+    </div>
+    <input type="range" id="targetElo" min="1350" max="2600" step="50">
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:2px;">
+      <label for="movetime" data-i18n="movetime">Movetime (ms)</label>
+      <span class="val" id="movetimeVal">350</span>
+    </div>
+    <input type="range" id="movetime" min="100" max="2000" step="50">
+    <div class="row" style="margin-bottom:2px;margin-top:4px;">
+      <label for="depth" data-i18n="depth">Fixed Depth (0 = time)</label>
+      <span class="val" id="depthVal">0</span>
+    </div>
+    <input type="range" id="depth" min="0" max="22" step="1">
+  </div>
+
+  <details>
+    <summary data-i18n="experimental">Experimental</summary>
+    <div class="row">
+      <label for="multiPv2" data-i18n="multiPv2">MultiPV (2 arrows)</label>
+      <input type="checkbox" id="multiPv2">
+    </div>
+    <div class="row">
+      <label for="showThreat" data-i18n="showThreat">Opponent reply</label>
+      <input type="checkbox" id="showThreat">
+    </div>
+    <div class="row">
+      <label for="humanizeDelay" data-i18n="humanizeDelay">Auto-move jitter</label>
+      <input type="checkbox" id="humanizeDelay">
+    </div>
+  </details>
+
+  <button class="btn" id="openHelp" data-i18n="help">Help / About</button>
+  <script src="popup.js"></script>
+</body>
+</html>
