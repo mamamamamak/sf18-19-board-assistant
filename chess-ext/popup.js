@@ -89,16 +89,6 @@ const verBadgeEl = document.getElementById('verBadge');
 const localVersion = chrome.runtime.getManifest().version;
 verBadgeEl.textContent = `v${localVersion}`;
 
-fetch('http://localhost:3000/api/version', { signal: AbortSignal.timeout(1200) })
-  .then((r) => (r.ok ? r.json() : null))
-  .then((data) => {
-    if (data?.version && data.version !== localVersion) {
-      verBadgeEl.textContent = `v${localVersion} → v${data.version}`;
-      verBadgeEl.classList.add('update');
-    }
-  })
-  .catch(() => {});
-
 function applyLang(lang) {
   const dict = I18N[lang] || I18N.en;
   document.querySelectorAll('[data-i18n]').forEach((el) => {

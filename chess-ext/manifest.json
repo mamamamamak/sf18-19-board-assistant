@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SF18/19 Board Assistant",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Stockfish 18/19 WASM board overlay for Chess.com & Lichess",
   "permissions": [
     "offscreen",
@@ -9,8 +9,7 @@
   ],
   "host_permissions": [
     "*://*.chess.com/*",
-    "*://*.lichess.org/*",
-    "http://localhost:3000/*"
+    "*://*.lichess.org/*"
   ],
   "background": {
     "service_worker": "background.js"
