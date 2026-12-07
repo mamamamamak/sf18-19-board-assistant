@@ -1,6 +1,6 @@
 # SF18/19 Board Assistant
 
-[Русская версия (README.ru.md)](README.ru.md)
+[Русский репозиторий (sf18-19-board-assistant-ru)](https://github.com/mamamamamak/sf18-19-board-assistant-ru)
 
 Local Chrome MV3 extension for **Chess.com** and **Lichess** powered by single-threaded **Stockfish 18** and **Stockfish 19** WASM builds.
 
@@ -19,7 +19,6 @@ Local Chrome MV3 extension for **Chess.com** and **Lichess** powered by single-t
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `chess-ext` folder.
 
 ## Installation from Source (git)
-If cloning `main` directly (without `.wasm` binaries due to GitHub's 100 MB git file limit):
 ```powershell
 .\setup-engines.ps1
 ```
