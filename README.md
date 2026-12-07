@@ -15,3 +15,6 @@
    .\setup-engines.ps1
    ```
 2. Открой `chrome://extensions`, включи **Developer mode**, нажми **Load unpacked** и выбери папку `chess-ext`.
+
+## Прошлые версии (Releases)
+Все релизы (`v1.1.0`, `v1.2.0` и далее) доступны для скачивания на странице [Releases](https://github.com/mamamamamak/sf18-19-board-assistant/releases).
