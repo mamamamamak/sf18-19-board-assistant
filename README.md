@@ -1,16 +1,22 @@
-# SF18/19 Board Assistant
+# SF15-19 Board Assistant (v2.0.0)
 
-[Русский репозиторий (sf18-19-board-assistant-ru)](https://github.com/mamamamamak/sf18-19-board-assistant-ru)
+Offline Chrome extension for **Chess.com** and **Lichess** powered by **Stockfish 15, 16, 17.1, 18 & 19** single-threaded WASM engines.
 
-Local Chrome MV3 extension for **Chess.com** and **Lichess** powered by single-threaded **Stockfish 18** and **Stockfish 19** WASM builds.
-
-## Features (v1.3.0 Full Stable)
-- **3-Tab Cockpit UI** (`Core` / `Engine` / `Pro Lab`) with animated neon bar & quick color swatches
-- **Stockfish 18 & 19 WASM** running offline in an offscreen worker
-- **Chess.com & Lichess** support, SVG overlay, custom arrow color, auto-move, bullet mode
-- **Humanizer** (`UCI_LimitStrength` + `UCI_Elo`, `MultiPV` variance, randomized delays)
-- **Pro Lab**: MultiPV 2/3 arrows, opponent reply threat, vertical Eval Bar, square highlight, live depth streaming, endgame depth 14, mate sound ping, auto-premove, hotkeys `Alt+X` / `Alt+M`
+## What's New in v2.0.0 (Global Creative Update)
+- **All Stockfish Engines (15–19)**: Switch on the fly between Stockfish 15, 16, 17.1, 18 (default), and 19.
+- **Brilliant Mode (`!!`)**: Scans `MultiPV=3` for tactical sacrifices and sharp forcing shots, highlighting them in Chess.com turquoise (`#1baca6`) with a `!!` badge.
+- **Hard / Complex Mode (`!`)**: Avoids simplifying trades and prefers sharp, double-edged lines to pressure opponents.
+- **Chess.com Move Badges (`!!`, `!`, `★`, `✓`, `?!`, `?`, `??`)**: Live move classification badges in the top-right corner of the destination square.
+- **Creative Lab Tab**:
+  - **Tactical Heatmap** — highlights target and opponent threat squares.
+  - **Eval Sparkline Graph** — mini 16-ply centipawn history chart in the board corner.
+  - **Win / Draw / Loss % HUD** — live W/D/L probability bar.
+  - **Neon Cyber Glow** — SVG glow filter for arrows and badges.
+  - **Stealth Panic (`Alt+H`)** — instantly hides/restores the overlay without resetting state.
+- **Pro Lab & Anti-Ban**: MultiPV (2/3 arrows), Opponent reply, Vertical Eval Bar, Bullet mode (70 ms), Target Elo (1350–2600), and Auto-move jitter.
 
 ## Installation
-1. Download `chess-ext-v1.3.0-full.zip` from [Releases](https://github.com/mamamamamak/sf18-19-board-assistant/releases) (Stockfish 18 & 19 WASM are bundled inside).
-2. Unzip, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `chess-ext`.
+1. Download `sf15-19-board-assistant-v2.0.0.zip` from **Releases** and extract it.
+2. Open `chrome://extensions`, enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder.
+4. Press `Alt+X` to toggle the assistant, `Alt+H` for Stealth Panic.
